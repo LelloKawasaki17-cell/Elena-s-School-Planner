@@ -1,1 +1,1581 @@
 
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8efff">
+<title>Elena's School Planner</title>
+
+<style>
+:root {
+  --pink: #f5d9ec;
+  --pink-dark: #d98dbd;
+  --purple: #a78bfa;
+  --purple-dark: #7854c7;
+  --bg: #fff9fd;
+  --card: #ffffff;
+  --text: #493b54;
+  --muted: #9b8ba5;
+  --border: #f0e5f3;
+  --green: #83c9a5;
+  --red: #e88e9c;
+  --shadow: 0 8px 30px rgba(145, 105, 170, .09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+               sans-serif;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  max-width: 1050px;
+  margin: auto;
+  padding: 20px 16px 50px;
+}
+
+.header {
+  background: linear-gradient(135deg, #f8e2f1, #e9e1ff);
+  border-radius: 28px;
+  padding: 25px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: "♡";
+  position: absolute;
+  right: 20px;
+  top: -30px;
+  font-size: 150px;
+  color: rgba(255,255,255,.35);
+  pointer-events: none;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(25px, 5vw, 36px);
+  letter-spacing: -1px;
+}
+
+.header p {
+  margin: 8px 0 0;
+  color: #806b91;
+}
+
+.header .date {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #806b91;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--muted);
+  border-radius: 15px;
+  padding: 13px 5px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.tab.active {
+  background: linear-gradient(135deg, #e9d8ff, #f6dced);
+  color: var(--purple-dark);
+  border-color: transparent;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.card h2 {
+  margin: 0 0 15px;
+  font-size: 20px;
+}
+
+.card h3 {
+  margin: 0 0 12px;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 15px 10px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+  color: var(--purple-dark);
+}
+
+.stat span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.calendar-head h2 {
+  margin: 0;
+  font-size: 19px;
+  text-align: center;
+}
+
+.arrow {
+  border: 0;
+  background: #f3e8ff;
+  color: var(--purple-dark);
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+}
+
+.weekdays, .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekdays {
+  margin-bottom: 8px;
+}
+
+.weekdays div {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.day {
+  min-height: 65px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: white;
+  padding: 8px 3px;
+  text-align: center;
+  color: var(--text);
+  position: relative;
+}
+
+.day .number {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.day .dots {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 7px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pink-dark);
+}
+
+.day.today {
+  border: 2px solid var(--purple);
+}
+
+.day.selected {
+  background: #f0e7ff;
+  border-color: var(--purple-dark);
+}
+
+.day.empty {
+  visibility: hidden;
+}
+
+.selected-date {
+  margin-top: 18px;
+  padding: 15px;
+  background: #fcf5ff;
+  border-radius: 16px;
+}
+
+.selected-date h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.event {
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 15px;
+  padding: 13px;
+  margin-bottom: 10px;
+}
+
+.event-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.event-title {
+  font-weight: 800;
+}
+
+.event-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #f3e8ff;
+  color: var(--purple-dark);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.tag.compito {
+  background: #e5f5ec;
+  color: #478c68;
+}
+
+.tag.verifica {
+  background: #ffe8ee;
+  color: #c05f7b;
+}
+
+.tag.interrogazione {
+  background: #fff1d9;
+  color: #a7782c;
+}
+
+.event-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 15px;
+  font-weight: 800;
+  font-size: 13px;
+  background: #f0e5ff;
+  color: var(--purple-dark);
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #c8b1ff, #efc9e5);
+  color: #4c356e;
+}
+
+.btn.danger {
+  background: #fff0f2;
+  color: #bd6175;
+}
+
+.btn.success {
+  background: #e7f7ee;
+  color: #478c68;
+}
+
+.btn.full {
+  width: 100%;
+}
+
+form {
+  display: grid;
+  gap: 13px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #887694;
+}
+
+input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #fffaff;
+  color: var(--text);
+  padding: 13px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #eee5ff;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.grade-summary {
+  background: linear-gradient(135deg, #f1e5ff, #fbe5f2);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.grade-summary .big {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--purple-dark);
+}
+
+.subject-average {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding: 13px 0;
+}
+
+.subject-average:last-child {
+  border-bottom: 0;
+}
+
+.subject-average .name {
+  flex: 1;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.average {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--purple-dark);
+}
+
+.grade-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 13px;
+  margin-bottom: 9px;
+}
+
+.grade-number {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--purple-dark);
+}
+
+.grade-details {
+  flex: 1;
+}
+
+.grade-details strong {
+  display: block;
+  font-size: 13px;
+}
+
+.grade-details small {
+  color: var(--muted);
+}
+
+.grade-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.icon-btn {
+  border: 0;
+  background: #f7effb;
+  color: var(--purple-dark);
+  border-radius: 9px;
+  padding: 8px;
+}
+
+.empty-message {
+  text-align: center;
+  color: var(--muted);
+  padding: 20px 10px;
+  font-size: 13px;
+}
+
+.progress {
+  height: 7px;
+  background: #f2eaf5;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress div {
+  height: 100%;
+  background: linear-gradient(90deg, #c8a9ff, #eab9dd);
+  border-radius: 10px;
+}
+
+.backup-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 20px 0;
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 12px 10px 35px;
+  }
+
+  .header {
+    padding: 22px 18px;
+    border-radius: 23px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  .day {
+    min-height: 55px;
+  }
+
+  .tab {
+    font-size: 11px;
+    padding: 12px 2px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <header class="header">
+    <h1>Elena's School Planner ♡</h1>
+    <p>Un piccolo passo alla volta, amore mio.</p>
+    <div class="date" id="todayText"></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="todayCount">0</strong>
+      <span>Impegni oggi</span>
+    </div>
+    <div class="stat">
+      <strong id="pendingCount">0</strong>
+      <span>Da completare</span>
+    </div>
+    <div class="stat">
+      <strong id="overallAverage">—</strong>
+      <span>Media generale</span>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="calendar">📅 Calendario</button>
+    <button class="tab" data-tab="events">📝 Impegni</button>
+    <button class="tab" data-tab="grades">📊 Voti</button>
+    <button class="tab" data-tab="backup">💾 Backup</button>
+  </nav>
+
+  <!-- CALENDARIO -->
+  <section class="panel active" id="calendar">
+    <div class="card">
+      <div class="calendar-head">
+        <button class="arrow" id="prevMonth">‹</button>
+        <h2 id="monthTitle"></h2>
+        <button class="arrow" id="nextMonth">›</button>
+      </div>
+
+      <div class="weekdays">
+        <div>LUN</div>
+        <div>MAR</div>
+        <div>MER</div>
+        <div>GIO</div>
+        <div>VEN</div>
+        <div>SAB</div>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div class="selected-date">
+        <h3 id="selectedDateTitle"></h3>
+        <div id="selectedEvents"></div>
+        <button class="btn primary full" id="addForDay">
+          + Aggiungi impegno a questo giorno
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPEGNI -->
+  <section class="panel" id="events">
+    <div class="card">
+      <h2 id="eventFormTitle">✨ Nuovo impegno</h2>
+
+      <form id="eventForm">
+        <input type="hidden" id="eventId">
+
+        <div class="field">
+          <label>Tipo di impegno</label>
+          <select id="eventType" required>
+            <option value="Compito">Compito</option>
+            <option value="Verifica">Verifica</option>
+            <option value="Interrogazione">Interrogazione</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Materia</label>
+          <select id="eventSubject" required></select>
+        </div>
+
+        <div class="field">
+          <label>Descrizione / Argomenti</label>
+          <input id="eventTitle" required
+                 placeholder="Es. Equazioni di secondo grado">
+        </div>
+
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="eventDate" required>
+        </div>
+
+        <div class="field">
+          <label>Note (facoltative)</label>
+          <textarea id="eventNotes"
+                    placeholder="Capitoli, pagine, materiale..."></textarea>
+        </div>
+
+        <button class="btn primary full" type="submit">
+          💗 Salva impegno
+        </button>
+
+        <button class="btn full" type="button" id="cancelEdit"
+                style="display:none">
+          Annulla modifica
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📌 Tutti gli impegni</h2>
+      <div id="allEvents"></div>
+    </div>
+  </section>
+
+  <!-- VOTI -->
+  <section class="panel" id="grades">
+    <div class="card">
+      <h2>📊 Registro dei voti</h2>
+
+      <div class="grade-summary">
+        <div class="small">Media generale</div>
+        <div class="big" id="generalAverage">—</div>
+        <div class="small">Media delle materie con almeno un voto</div>
+      </div>
+
+      <h3>Medie per materia</h3>
+      <div id="subjectAverages"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="gradeFormTitle">➕ Inserisci un voto</h2>
+
+      <form id="gradeForm">
+        <input type="hidden" id="gradeId">
+
+        <div class="field">
+          <label>Materia</label>
+          <select id="gradeSubject" required></select>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label>Voto</label>
+            <input id="gradeValue" inputmode="decimal"
+                   placeholder="Es. 7,5" required>
+          </div>
+
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="gradeDate" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tipo di prova</label>
+          <select id="gradeType">
+            <option>Verifica scritta</option>
+            <option>Interrogazione</option>
+            <option>Compito in classe</option>
+            <option>Prova pratica</option>
+            <option>Altro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Annotazione (facoltativa)</label>
+          <input id="gradeNote"
+                 placeholder="Es. Capitolo 3">
+        </div>
+
+        <button class="btn primary full" type="submit">
+          💜 Salva voto
+        </button>
+
+        <button class="btn full" type="button" id="cancelGradeEdit"
+                style="display:none">
+          Annulla modifica
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📖 Storico voti</h2>
+      <div id="gradeHistory"></div>
+    </div>
+  </section>
+
+  <!-- BACKUP -->
+  <section class="panel" id="backup">
+    <div class="card">
+      <h2>💾 Proteggi i tuoi dati</h2>
+      <p class="small">
+        Tutti i dati vengono salvati automaticamente in questo browser.
+        Scarica periodicamente una copia di sicurezza.
+      </p>
+
+      <div class="backup-buttons">
+        <button class="btn primary" id="exportBackup">
+          ⬇️ Scarica backup
+        </button>
+
+        <button class="btn" id="importButton">
+          ⬆️ Ripristina backup
+        </button>
+      </div>
+
+      <input type="file" id="importFile" accept=".json"
+             style="display:none">
+
+      <p class="small" style="margin-top:15px">
+        Il ripristino sostituisce i dati attualmente presenti
+        con quelli contenuti nel backup.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>🌸 I tuoi dati</h2>
+      <p class="small">
+        Impegni salvati: <strong id="backupEventsCount">0</strong>
+      </p>
+      <p class="small">
+        Voti salvati: <strong id="backupGradesCount">0</strong>
+      </p>
+      <p class="small">
+        Ultimo salvataggio: <strong id="lastSaved">—</strong>
+      </p>
+      <button class="btn danger full" id="clearAll">
+        Cancella tutti i dati
+      </button>
+    </div>
+  </section>
+
+  <div class="footer">
+    Made with love for Elena ♡
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================
+   DATI E SALVATAGGIO
+============================ */
+
+const SUBJECTS = [
+  "Filosofia",
+  "Italiano",
+  "Storia",
+  "Spagnolo",
+  "Inglese",
+  "Scienze umane",
+  "Fisica",
+  "Diritto",
+  "Scienze motorie",
+  "Storia dell'arte",
+  "Matematica"
+];
+
+const STORAGE_KEY = "elenas_school_planner_v1";
+
+let data = {
+  events: [],
+  grades: [],
+  lastSaved: null
+};
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      data.events = Array.isArray(parsed.events)
+        ? parsed.events : [];
+
+      data.grades = Array.isArray(parsed.grades)
+        ? parsed.grades : [];
+
+      data.lastSaved = parsed.lastSaved || null;
+    }
+  } catch (error) {
+    alert("Non sono riuscito a leggere i dati salvati.");
+  }
+}
+
+function saveData() {
+  data.lastSaved = new Date().toISOString();
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    updateBackupInfo();
+  } catch (error) {
+    alert("Attenzione: spazio di salvataggio insufficiente.");
+  }
+}
+
+/* ============================
+   UTILITÀ
+============================ */
+
+const $ = id => document.getElementById(id);
+
+function todayISO() {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function parseISO(value) {
+  const parts = value.split("-").map(Number);
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function formatDate(value) {
+  if (!value) return "";
+
+  return parseISO(value).toLocaleDateString("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+function formatMonth(date) {
+  return date.toLocaleDateString("it-IT", {
+    month: "long",
+    year: "numeric"
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[char]));
+}
+
+function makeId() {
+  return Date.now().toString(36) +
+         Math.random().toString(36).slice(2);
+}
+
+function average(numbers) {
+  if (!numbers.length) return null;
+
+  return numbers.reduce((a, b) => a + b, 0) /
+         numbers.length;
+}
+
+function formatAverage(value) {
+  if (value === null || !Number.isFinite(value)) return "—";
+
+  return value.toLocaleString("it-IT", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function parseGrade(value) {
+  const normalized = String(value)
+    .trim()
+    .replace(",", ".");
+
+  if (!normalized) return null;
+
+  const number = Number(normalized);
+
+  if (!Number.isFinite(number)) return null;
+  if (number < 0 || number > 10) return null;
+
+  return number;
+}
+
+function getSubjectAverage(subject) {
+  const values = data.grades
+    .filter(g => g.subject === subject)
+    .map(g => Number(g.value));
+
+  return average(values);
+}
+
+function getGeneralAverage() {
+  const averages = SUBJECTS
+    .map(subject => getSubjectAverage(subject))
+    .filter(value => value !== null);
+
+  return average(averages);
+}
+
+/* ============================
+   MENU E NAVIGAZIONE
+============================ */
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => {
+    showTab(button.dataset.tab);
+  });
+});
+
+function showTab(tabName) {
+  document.querySelectorAll(".tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.tab === tabName
+    );
+  });
+
+  document.querySelectorAll(".panel").forEach(panel => {
+    panel.classList.toggle(
+      "active",
+      panel.id === tabName
+    );
+  });
+
+  renderAll();
+}
+
+/* ============================
+   CALENDARIO
+============================ */
+
+let currentMonth = new Date();
+currentMonth.setDate(1);
+
+let selectedDate = todayISO();
+
+$("prevMonth").addEventListener("click", () => {
+  currentMonth.setMonth(currentMonth.getMonth() - 1);
+  renderCalendar();
+});
+
+$("nextMonth").addEventListener("click", () => {
+  currentMonth.setMonth(currentMonth.getMonth() + 1);
+  renderCalendar();
+});
+
+$("addForDay").addEventListener("click", () => {
+  resetEventForm();
+  $("eventDate").value = selectedDate;
+  showTab("events");
+});
+
+function renderCalendar() {
+  $("monthTitle").textContent = formatMonth(currentMonth);
+  $("monthTitle").style.textTransform = "capitalize";
+
+  const grid = $("calendarGrid");
+  grid.innerHTML = "";
+
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+
+  const firstDay = new Date(year, month, 1);
+  let mondayOffset = (firstDay.getDay() + 6) % 7;
+
+  for (let i = 0; i < mondayOffset; i++) {
+    const empty = document.createElement("div");
+    empty.className = "day empty";
+    grid.appendChild(empty);
+  }
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+
+    // La domenica non viene mostrata
+    if (date.getDay() === 0) continue;
+
+    const iso = [
+      year,
+      String(month + 1).padStart(2, "0"),
+      String(day).padStart(2, "0")
+    ].join("-");
+
+    const dayEvents = data.events.filter(e => e.date === iso);
+
+    const button = document.createElement("button");
+    button.className = "day";
+
+    if (iso === todayISO()) button.classList.add("today");
+    if (iso === selectedDate) button.classList.add("selected");
+
+    button.innerHTML = `
+      <div class="number">${day}</div>
+      <div class="dots">
+        ${dayEvents.slice(0, 4).map(() =>
+          '<span class="dot"></span>'
+        ).join("")}
+      </div>
+    `;
+
+    button.addEventListener("click", () => {
+      selectedDate = iso;
+      renderCalendar();
+    });
+
+    grid.appendChild(button);
+  }
+
+  renderSelectedDay();
+}
+
+function renderSelectedDay() {
+  $("selectedDateTitle").textContent =
+    formatDate(selectedDate);
+
+  const container = $("selectedEvents");
+
+  const events = data.events
+    .filter(e => e.date === selectedDate)
+    .sort((a, b) => a.title.localeCompare(b.title));
+
+  if (!events.length) {
+    container.innerHTML =
+      '<div class="empty-message">Nessun impegno per questo giorno ♡</div>';
+    return;
+  }
+
+  container.innerHTML = events.map(eventHTML).join("");
+  attachEventActions(container);
+}
+
+/* ============================
+   IMPEGNI
+============================ */
+
+function populateSubjects() {
+  const options = SUBJECTS.map(subject =>
+    `<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`
+  ).join("");
+
+  $("eventSubject").innerHTML = options;
+  $("gradeSubject").innerHTML = options;
+}
+
+$("eventForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const id = $("eventId").value;
+
+  const item = {
+    id: id || makeId(),
+    type: $("eventType").value,
+    subject: $("eventSubject").value,
+    title: $("eventTitle").value.trim(),
+    date: $("eventDate").value,
+    notes: $("eventNotes").value.trim(),
+    done: false
+  };
+
+  if (!item.title || !item.date) return;
+
+  if (id) {
+    const old = data.events.find(e => e.id === id);
+    if (old) item.done = old.done;
+
+    data.events = data.events.map(e =>
+      e.id === id ? item : e
+    );
+  } else {
+    data.events.push(item);
+  }
+
+  saveData();
+  resetEventForm();
+  renderAll();
+});
+
+function resetEventForm() {
+  $("eventForm").reset();
+  $("eventId").value = "";
+  $("eventDate").value = selectedDate || todayISO();
+  $("eventFormTitle").textContent = "✨ Nuovo impegno";
+  $("cancelEdit").style.display = "none";
+}
+
+$("cancelEdit").addEventListener("click", resetEventForm);
+
+function editEvent(id) {
+  const event = data.events.find(e => e.id === id);
+  if (!event) return;
+
+  $("eventId").value = event.id;
+  $("eventType").value = event.type;
+  $("eventSubject").value = event.subject;
+  $("eventTitle").value = event.title;
+  $("eventDate").value = event.date;
+  $("eventNotes").value = event.notes || "";
+
+  $("eventFormTitle").textContent = "✏️ Modifica impegno";
+  $("cancelEdit").style.display = "block";
+
+  showTab("events");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleEvent(id) {
+  const event = data.events.find(e => e.id === id);
+  if (!event) return;
+
+  event.done = !event.done;
+  saveData();
+  renderAll();
+}
+
+function deleteEvent(id) {
+  if (!confirm("Vuoi eliminare questo impegno?")) return;
+
+  data.events = data.events.filter(e => e.id !== id);
+  saveData();
+  renderAll();
+}
+
+function eventHTML(event) {
+  const typeClass = event.type.toLowerCase();
+
+  return `
+    <div class="event">
+      <div class="event-top">
+        <div>
+          <div class="event-title"
+               style="${event.done ? "text-decoration:line-through;opacity:.5" : ""}">
+            ${escapeHTML(event.title)}
+          </div>
+          <div class="event-sub">
+            ${escapeHTML(event.subject)}
+          </div>
+        </div>
+        <span class="tag ${typeClass}">
+          ${escapeHTML(event.type)}
+        </span>
+      </div>
+
+      ${event.notes ? `
+        <div class="event-sub">
+          ${escapeHTML(event.notes)}
+        </div>
+      ` : ""}
+
+      <div class="event-actions">
+        <button class="btn success" data-done="${event.id}">
+          ${event.done ? "↩ Da fare" : "✓ Completato"}
+        </button>
+
+        <button class="btn" data-edit="${event.id}">
+          ✏️
+        </button>
+
+        <button class="btn danger" data-delete="${event.id}">
+          🗑
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function attachEventActions(container) {
+  container.querySelectorAll("[data-done]").forEach(button => {
+    button.addEventListener("click", () =>
+      toggleEvent(button.dataset.done)
+    );
+  });
+
+  container.querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", () =>
+      editEvent(button.dataset.edit)
+    );
+  });
+
+  container.querySelectorAll("[data-delete]").forEach(button => {
+    button.addEventListener("click", () =>
+      deleteEvent(button.dataset.delete)
+    );
+  });
+}
+
+function renderAllEvents() {
+  const container = $("allEvents");
+
+  const events = [...data.events].sort((a, b) =>
+    a.date.localeCompare(b.date)
+  );
+
+  if (!events.length) {
+    container.innerHTML =
+      '<div class="empty-message">Non hai ancora inserito impegni ♡</div>';
+    return;
+  }
+
+  container.innerHTML = events.map(event => `
+    <div style="margin-bottom:5px">
+      <div class="small" style="margin:10px 0 5px">
+        ${escapeHTML(formatDate(event.date))}
+      </div>
+      ${eventHTML(event)}
+    </div>
+  `).join("");
+
+  attachEventActions(container);
+}
+
+/* ============================
+   VOTI E MEDIE
+============================ */
+
+$("gradeForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const value = parseGrade($("gradeValue").value);
+
+  if (value === null) {
+    alert("Inserisci un voto valido da 0 a 10. Puoi usare la virgola, ad esempio 7,5.");
+    return;
+  }
+
+  const id = $("gradeId").value;
+
+  const item = {
+    id: id || makeId(),
+    subject: $("gradeSubject").value,
+    value: value,
+    date: $("gradeDate").value,
+    type: $("gradeType").value,
+    note: $("gradeNote").value.trim()
+  };
+
+  if (!item.date) {
+    alert("Inserisci la data del voto.");
+    return;
+  }
+
+  if (id) {
+    data.grades = data.grades.map(g =>
+      g.id === id ? item : g
+    );
+  } else {
+    data.grades.push(item);
+  }
+
+  saveData();
+  resetGradeForm();
+  renderAll();
+});
+
+function resetGradeForm() {
+  $("gradeForm").reset();
+  $("gradeId").value = "";
+  $("gradeDate").value = todayISO();
+  $("gradeFormTitle").textContent = "➕ Inserisci un voto";
+  $("cancelGradeEdit").style.display = "none";
+}
+
+$("cancelGradeEdit").addEventListener("click", resetGradeForm);
+
+function editGrade(id) {
+  const grade = data.grades.find(g => g.id === id);
+  if (!grade) return;
+
+  $("gradeId").value = grade.id;
+  $("gradeSubject").value = grade.subject;
+  $("gradeValue").value = String(grade.value).replace(".", ",");
+  $("gradeDate").value = grade.date;
+  $("gradeType").value = grade.type;
+  $("gradeNote").value = grade.note || "";
+
+  $("gradeFormTitle").textContent = "✏️ Modifica voto";
+  $("cancelGradeEdit").style.display = "block";
+
+  showTab("grades");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteGrade(id) {
+  if (!confirm("Vuoi eliminare questo voto?")) return;
+
+  data.grades = data.grades.filter(g => g.id !== id);
+  saveData();
+  renderAll();
+}
+
+function renderAverages() {
+  const general = getGeneralAverage();
+
+  $("generalAverage").textContent = formatAverage(general);
+  $("overallAverage").textContent = formatAverage(general);
+
+  const container = $("subjectAverages");
+
+  container.innerHTML = SUBJECTS.map(subject => {
+    const grades = data.grades.filter(g =>
+      g.subject === subject
+    );
+
+    const avg = getSubjectAverage(subject);
+
+    const percentage = avg === null
+      ? 0
+      : Math.max(0, Math.min(100, avg * 10));
+
+    return `
+      <div class="subject-average">
+        <div class="name">
+          ${escapeHTML(subject)}
+          <div class="progress">
+            <div style="width:${percentage}%"></div>
+          </div>
+          <div class="small">
+            ${grades.length} ${grades.length === 1 ? "voto" : "voti"}
+          </div>
+        </div>
+        <div class="average">
+          ${formatAverage(avg)}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderGradeHistory() {
+  const container = $("gradeHistory");
+
+  const grades = [...data.grades].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+
+  if (!grades.length) {
+    container.innerHTML =
+      '<div class="empty-message">Ancora nessun voto inserito ♡</div>';
+    return;
+  }
+
+  container.innerHTML = grades.map(grade => `
+    <div class="grade-item">
+      <div class="grade-number">
+        ${Number(grade.value).toLocaleString("it-IT")}
+      </div>
+
+      <div class="grade-details">
+        <strong>${escapeHTML(grade.subject)}</strong>
+        <small>
+          ${escapeHTML(formatDate(grade.date))}
+        </small>
+        <br>
+        <small>${escapeHTML(grade.type)}</small>
+        ${grade.note ? `
+          <br><small>${escapeHTML(grade.note)}</small>
+        ` : ""}
+      </div>
+
+      <div class="grade-actions">
+        <button class="icon-btn" data-grade-edit="${grade.id}">
+          ✏️
+        </button>
+        <button class="icon-btn" data-grade-delete="${grade.id}">
+          🗑
+        </button>
+      </div>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-grade-edit]").forEach(button => {
+    button.addEventListener("click", () =>
+      editGrade(button.dataset.gradeEdit)
+    );
+  });
+
+  container.querySelectorAll("[data-grade-delete]").forEach(button => {
+    button.addEventListener("click", () =>
+      deleteGrade(button.dataset.gradeDelete)
+    );
+  });
+}
+
+/* ============================
+   DASHBOARD
+============================ */
+
+function renderStats() {
+  const today = todayISO();
+
+  const todayEvents = data.events.filter(e =>
+    e.date === today
+  );
+
+  const pending = data.events.filter(e =>
+    !e.done && e.date >= today
+  );
+
+  $("todayCount").textContent = todayEvents.length;
+  $("pendingCount").textContent = pending.length;
+}
+
+function renderTodayText() {
+  $("todayText").textContent =
+    new Date().toLocaleDateString("it-IT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+}
+
+/* ============================
+   BACKUP E RIPRISTINO
+============================ */
+
+function updateBackupInfo() {
+  $("backupEventsCount").textContent = data.events.length;
+  $("backupGradesCount").textContent = data.grades.length;
+
+  if (data.lastSaved) {
+    $("lastSaved").textContent =
+      new Date(data.lastSaved).toLocaleString("it-IT");
+  } else {
+    $("lastSaved").textContent = "Non ancora salvato";
+  }
+}
+
+$("exportBackup").addEventListener("click", () => {
+  const backup = {
+    app: "Elena's School Planner",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: data
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "elena-school-planner-backup.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+});
+
+$("importButton").addEventListener("click", () => {
+  $("importFile").click();
+});
+
+$("importFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
+
+    const imported = backup.data || backup;
+
+    if (!Array.isArray(imported.events) ||
+        !Array.isArray(imported.grades)) {
+      throw new Error("Backup non valido");
+    }
+
+    if (!confirm(
+      "Il ripristino sostituirà gli impegni e i voti attuali. Continuare?"
+    )) {
+      event.target.value = "";
+      return;
+    }
+
+    data.events = imported.events;
+    data.grades = imported.grades;
+    data.lastSaved = new Date().toISOString();
+
+    saveData();
+    renderAll();
+
+    alert("Backup ripristinato correttamente! ❤️");
+  } catch (error) {
+    alert("Il file selezionato non è un backup valido.");
+  }
+
+  event.target.value = "";
+});
+
+$("clearAll").addEventListener("click", () => {
+  const confirmed = confirm(
+    "Attenzione! Vuoi cancellare tutti i compiti, gli impegni e i voti?"
+  );
+
+  if (!confirmed) return;
+
+  const secondConfirm = confirm(
+    "Questa operazione non può essere annullata. Hai scaricato un backup?"
+  );
+
+  if (!secondConfirm) return;
+
+  data.events = [];
+  data.grades = [];
+
+  saveData();
+  renderAll();
+
+  alert("Dati cancellati.");
+});
+
+/* ============================
+   RENDER COMPLETO
+============================ */
+
+function renderAll() {
+  renderCalendar();
+  renderAllEvents();
+  renderAverages();
+  renderGradeHistory();
+  renderStats();
+  updateBackupInfo();
+}
+
+function initialize() {
+  loadData();
+  populateSubjects();
+
+  $("eventDate").value = todayISO();
+  $("gradeDate").value = todayISO();
+
+  renderTodayText();
+  renderAll();
+}
+
+initialize();
+</script>
+
+</body>
+</html>
